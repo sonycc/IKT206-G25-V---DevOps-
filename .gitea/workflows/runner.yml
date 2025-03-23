@@ -47,10 +47,12 @@ jobs:
       - name: Wait for PostgreSQL
         run: sleep 10  # Wait a few seconds for PostgreSQL to fully start
 
-      - name: Apply Migrations
+      - name: Remove and re-apply Migrations
         env:
-          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=mydatabase;Username=myuser;Password=mypassword"
+          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=db_name;Username=db_user;Password=db_password"
+        run: dotnet ef migrations remove
+        run: dotnet ef migrations add InitialCreate
         run: dotnet ef database update
-
+        
       - name: Run Tests
         run: dotnet test --no-restore --verbosity normal
