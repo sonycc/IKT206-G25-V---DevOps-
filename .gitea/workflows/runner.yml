@@ -1,4 +1,4 @@
-name: Build and Run .NET 9 with PostgreSQL
+name: Build and Run .NET 8 with PostgreSQL
 
 on:
   push:
@@ -33,10 +33,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET 9
+      - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '8.0.x'
 
       - name: Install Dependencies
         run: dotnet restore
@@ -48,14 +48,15 @@ jobs:
         run: dotnet tool install --global dotnet-ef
 
       - name: Wait for PostgreSQL
-        run: sleep 10  # Wait a few seconds for PostgreSQL to fully start
+        run: sleep 10
 
-      - name: Remove and re-apply Migrations
+      - name: Remove and Re-apply Migrations
         env:
-          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=db_name;Username=db_user;Password=db_password"
-        run: dotnet ef migrations remove
-        run: dotnet ef migrations add InitialCreate
-        run: dotnet ef database update
+          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=mydatabase;Username=myuser;Password=mypassword"
+        run: |
+          dotnet ef migrations remove || true
+          dotnet ef migrations add InitialCreate
+          dotnet ef database update
         
       - name: Run Tests
         run: dotnet test --no-restore --verbosity normal
