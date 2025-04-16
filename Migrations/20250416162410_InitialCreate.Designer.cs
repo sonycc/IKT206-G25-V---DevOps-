@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Example.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250410121614_InitialCreate")]
+    [Migration("20250416162410_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
