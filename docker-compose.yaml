@@ -2,41 +2,48 @@ version: '3.8'
 
 services:
   db:
-    image: postgres:15
+    image: postgres:17
+    container_name: postgres_db
     restart: always
     environment:
+      POSTGRES_DB: mydatabase
       POSTGRES_USER: myuser
       POSTGRES_PASSWORD: mypassword
-      POSTGRES_DB: mydatabase
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - backend
+      - app_network
 
   web:
     build: .
+    container_name: aspnet_app
+    ports:
+      - "8000:8000"
+    environment:
+      - ASPNETCORE_URLS=http://+:8000
+    networks:
+      - app_network
     depends_on:
       - db
-    environment:
-      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=mydatabase;Username=myuser;Password=mypassword"
-      ASPNETCORE_ENVIRONMENT: Development
-    networks:
-      - backend
 
   proxy:
     image: caddy:2
+    container_name: caddy_proxy
+    restart: always
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
-    depends_on:
-      - web
+      - caddy_data:/data
+      - caddy_config:/config
     networks:
-      - backend
+      - app_network
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
 
 networks:
-  backend:
+  app_network:
