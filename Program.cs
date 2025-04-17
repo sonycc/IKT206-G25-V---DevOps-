@@ -27,10 +27,10 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
 builder.Services.AddControllersWithViews();
 
 
-// Ensure the app listens on all network interfaces
+// Ensure the app listens to the network port
 builder.WebHost.ConfigureKestrel(serverOptions =>
 {
-    serverOptions.ListenAnyIP(80); 
+    serverOptions.ListenAnyIP(8000); 
 });
 
 var app = builder.Build();
