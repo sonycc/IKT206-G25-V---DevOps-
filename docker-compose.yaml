@@ -16,6 +16,7 @@ services:
 
   web:
     build: .
+    image: sonycc/ikt206:latest
     container_name: aspnet_app
     ports:
       - "8000:8000"
@@ -25,6 +26,8 @@ services:
       - app_network
     depends_on:
       - db
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
 
   proxy:
     image: caddy:2
@@ -39,6 +42,17 @@ services:
       - caddy_config:/config
     networks:
       - app_network
+
+
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --interval 30 --label-enable
+    environment:
+      - WATCHTOWER_CLEANUP=true
 
 volumes:
   postgres_data:
