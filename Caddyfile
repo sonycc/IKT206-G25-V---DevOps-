@@ -1,3 +1,3 @@
 http://ikt106.sxd.no {
-    reverse_proxy localhost:8000
+    reverse_proxy 157.230.98.77:8000
 }
