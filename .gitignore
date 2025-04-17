@@ -1,0 +1,40 @@
+# Ignore build output directories
+bin/
+obj/
+
+# Ignore user-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Ignore Rider IDE files
+.idea/
+*.sln.iml
+
+# Ignore Visual Studio Code files
+.vscode/
+
+# Ignore NuGet packages
+*.nupkg
+packages/
+
+# Ignore logs and temporary files
+*.log
+*.tmp
+
+# Ignore compiled DLLs and PDBs
+*.dll
+*.pdb
+
+# Ignore publish output
+publish/
+
+# Ignore coverage reports
+coverage/
+*.coverage
+*.coveragexml
+*.codecov
+
+# Ignore application secrets
+secrets.json
