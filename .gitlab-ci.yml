@@ -4,6 +4,8 @@ build-job:
   image: python:3.13.3
   stage: build
   before_script:
+    - git config submodule.source-code.url https://gitlab.internal.uia.no/ikt206-g-25v-devops/Group24/flask-example.git
+    - git submodule sync
     - git submodule update --init --recursive
   script:
     - echo "Hello, $GITLAB_USER_LOGIN!"
