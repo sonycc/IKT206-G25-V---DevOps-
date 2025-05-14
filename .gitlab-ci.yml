@@ -1,7 +1,17 @@
+# Test building the project
+
 build-job:
+  image: python:3.13.3
   stage: build
   before_script:
-  - git submodule update --init --recursive
+    - git submodule update --init --recursive
+  script:
+    - echo "Hello, $GITLAB_USER_LOGIN!"
+    - pip install -r source-code/requirements.txt
+#    - pytest --maxfail=1 --disable-warnings -q
+  only:
+    - main
+
 
   script:
     - echo "Hello, $GITLAB_USER_LOGIN!"
@@ -11,17 +21,7 @@ test-job1:
   script:
     - echo "This job tests something"
 
-# Test building the project
-test:
-  image: python:3.13.3-slim
-  script:
-    - ls
-    - cd source-code
-    - ls
-    - pip install -r source-code/requirements.txt
-#    - pytest --maxfail=1 --disable-warnings -q
-  only:
-    - main
+
 
 test-job2:
   stage: test
