@@ -10,7 +10,7 @@ test-job1:
 
 # Test building the project
 test:
-  image: python:3.8-slim
+  image: python:3.13.3-slim
   script:
     - cd source-code
     - pip install -r requirements.txt
