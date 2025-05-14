@@ -8,6 +8,15 @@ test-job1:
   script:
     - echo "This job tests something"
 
+# Test building the project
+test:
+  image: python:3.8-slim
+  script:
+    - pip install -r requirements.txt
+    - pytest --maxfail=1 --disable-warnings -q
+  only:
+    - main
+
 test-job2:
   stage: test
   script:
