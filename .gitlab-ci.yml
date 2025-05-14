@@ -9,7 +9,7 @@ build-job:
     - pip install -r requirements.txt
     - pytest --maxfail=1 --disable-warnings -q
   only:
-    - main
+    - branches
 
 
 test-job1:
