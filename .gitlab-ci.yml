@@ -12,6 +12,7 @@ test-job1:
 test:
   image: python:3.8-slim
   script:
+    - cd source-code
     - pip install -r requirements.txt
 #    - pytest --maxfail=1 --disable-warnings -q
   only:
