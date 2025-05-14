@@ -3,14 +3,11 @@
 build-job:
   image: python:3.13.3
   stage: build
-  before_script:
-    - git submodule update --init --recursive
   script:
     - echo "Hello, $GITLAB_USER_LOGIN!"
-    - ls
-    - ls source-code
-    - pip install -r source-code/requirements.txt
-#    - pytest --maxfail=1 --disable-warnings -q
+    - cd source-code
+    - pip install -r requirements.txt
+    - pytest --maxfail=1 --disable-warnings -q
   only:
     - main
 
