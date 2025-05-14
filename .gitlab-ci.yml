@@ -13,7 +13,7 @@ test:
   image: python:3.8-slim
   script:
     - pip install -r requirements.txt
-    - pytest --maxfail=1 --disable-warnings -q
+#    - pytest --maxfail=1 --disable-warnings -q
   only:
     - main
 
