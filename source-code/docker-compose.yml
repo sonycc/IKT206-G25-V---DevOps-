@@ -1,0 +1,85 @@
+version: '3'
+
+services:
+  # Development service with SQLite
+  flask-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: flask-dev
+    environment:
+      - FLASK_ENV=development
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./database_file:/app/database_file
+      - ./image_pool:/app/image_pool
+    command: sh -c "python init_db.py && python app.py"
+
+  # Staging service with PostgreSQL
+  flask-staging:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: flask-staging
+    environment:
+      - FLASK_ENV=staging
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_HOST=postgres-staging
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=flask_app_staging
+    ports:
+      - "5001:8000"
+    depends_on:
+      - postgres-staging
+    command: gunicorn --workers=2 --bind 0.0.0.0:8000 app:app
+
+  # PostgreSQL for staging
+  postgres-staging:
+    image: postgres:14
+    container_name: postgres-staging
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=flask_app_staging
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-staging-data:/var/lib/postgresql/data
+
+  # Production service with PostgreSQL
+  flask-production:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: flask-production
+    environment:
+      - FLASK_ENV=production
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_HOST=postgres-production
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=flask_app_production
+    ports:
+      - "5002:8000"
+    depends_on:
+      - postgres-production
+    command: gunicorn --workers=4 --bind 0.0.0.0:8000 app:app
+
+  # PostgreSQL for production
+  postgres-production:
+    image: postgres:14
+    container_name: postgres-production
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=flask_app_production
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-production-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-staging-data:
+  postgres-production-data:
