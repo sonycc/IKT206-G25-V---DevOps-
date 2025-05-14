@@ -1,3 +1,0 @@
-[submodule "source-code"]
-	path = source-code
-	url = git@gitlab.internal.uia.no:ikt206-g-25v-devops/Group24/flask-example.git
