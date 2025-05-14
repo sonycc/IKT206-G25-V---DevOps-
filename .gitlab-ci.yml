@@ -1,5 +1,8 @@
 build-job:
   stage: build
+  before_script:
+  - git submodule update --init --recursive
+
   script:
     - echo "Hello, $GITLAB_USER_LOGIN!"
 
