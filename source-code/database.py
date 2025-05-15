@@ -1,155 +1,448 @@
 import sqlite3
 import hashlib
 import datetime
+import os
+from config import get_config
 
-user_db_file_location = "database_file/users.db"
-note_db_file_location = "database_file/notes.db"
-image_db_file_location = "database_file/images.db"
+
+app_config = get_config()
+
+
+if app_config.DATABASE_TYPE == "sqlite":
+    user_db_file_location = app_config.USER_DB
+    note_db_file_location = app_config.NOTE_DB
+    image_db_file_location = app_config.IMAGE_DB
+    
+    
+    os.makedirs(os.path.dirname(user_db_file_location), exist_ok=True)
+    
+    
+    def init_sqlite_db():
+        
+        conn = sqlite3.connect(user_db_file_location)
+        c = conn.cursor()
+        c.execute("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, pw TEXT);")
+        
+        c.execute("SELECT id FROM users WHERE id = 'ADMIN';")
+        if not c.fetchone():
+            c.execute("INSERT INTO users VALUES ('ADMIN', ?);", 
+                     (hashlib.sha256('admin'.encode()).hexdigest(),))
+        conn.commit()
+        conn.close()
+        
+        
+        conn = sqlite3.connect(note_db_file_location)
+        c = conn.cursor()
+        c.execute("CREATE TABLE IF NOT EXISTS notes (user TEXT, timestamp TEXT, note TEXT, note_id TEXT PRIMARY KEY);")
+        conn.commit()
+        conn.close()
+        
+        
+        conn = sqlite3.connect(image_db_file_location)
+        c = conn.cursor()
+        c.execute("CREATE TABLE IF NOT EXISTS images (uid TEXT PRIMARY KEY, owner TEXT, filename TEXT);")
+        conn.commit()
+        conn.close()
+    
+    
+    init_sqlite_db()
+
+else:
+    
+    try:
+        import psycopg2
+        from psycopg2 import pool
+        
+        
+        pg_pool = pool.SimpleConnectionPool(
+            1, 20,
+            user=app_config.POSTGRES_USER,
+            password=app_config.POSTGRES_PASSWORD,
+            host=app_config.POSTGRES_HOST,
+            port=app_config.POSTGRES_PORT,
+            database=app_config.POSTGRES_DB
+        )
+        
+        
+        def init_postgres_db():
+            conn = pg_pool.getconn()
+            cur = conn.cursor()
+            
+            
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id TEXT PRIMARY KEY,
+                    pw TEXT
+                );
+            """)
+            
+            
+            cur.execute("SELECT id FROM users WHERE id = 'ADMIN';")
+            if not cur.fetchone():
+                cur.execute("INSERT INTO users VALUES ('ADMIN', %s);", 
+                           (hashlib.sha256('admin'.encode()).hexdigest(),))
+            
+            
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS notes (
+                    user TEXT,
+                    timestamp TEXT,
+                    note TEXT,
+                    note_id TEXT PRIMARY KEY
+                );
+            """)
+            
+            
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS images (
+                    uid TEXT PRIMARY KEY,
+                    owner TEXT,
+                    filename TEXT
+                );
+            """)
+            
+            conn.commit()
+            pg_pool.putconn(conn)
+        
+        
+        init_postgres_db()
+        
+    except ImportError:
+        print("psycopg2 not installed. Install it to use PostgreSQL in staging/production environments.")
+        print("Falling back to SQLite for database operations.")
+        
+        
+        user_db_file_location = app_config.USER_DB
+        note_db_file_location = app_config.NOTE_DB
+        image_db_file_location = app_config.IMAGE_DB
+
+def get_db_connection(db_type):
+    """Get database connection based on the configured database type"""
+    if app_config.DATABASE_TYPE == "sqlite":
+        if db_type == "user":
+            return sqlite3.connect(user_db_file_location)
+        elif db_type == "note":
+            return sqlite3.connect(note_db_file_location)
+        elif db_type == "image":
+            return sqlite3.connect(image_db_file_location)
+    else:
+        
+        return pg_pool.getconn()
+
+def close_db_connection(conn, is_postgres=False):
+    """Close database connection"""
+    if is_postgres and app_config.DATABASE_TYPE != "sqlite":
+        pg_pool.putconn(conn)
+    else:
+        conn.close()
 
 def list_users():
-    _conn = sqlite3.connect(user_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("user")
+        c = conn.cursor()
 
-    _c.execute("SELECT id FROM users;")
-    result = [x[0] for x in _c.fetchall()]
+        c.execute("SELECT id FROM users;")
+        result = [x[0] for x in c.fetchall()]
 
-    _conn.close()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        c.execute("SELECT id FROM users;")
+        result = [x[0] for x in c.fetchall()]
+
+        close_db_connection(conn, True)
     
     return result
 
 def verify(id, pw):
-    _conn = sqlite3.connect(user_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("user")
+        c = conn.cursor()
 
-    _c.execute("SELECT pw FROM users WHERE id = '" + id + "';")
-    result = _c.fetchone()[0] == hashlib.sha256(pw.encode()).hexdigest()
+        
+        c.execute("SELECT pw FROM users WHERE id = ?;", (id,))
+        row = c.fetchone()
+        
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        
+        c.execute("SELECT pw FROM users WHERE id = %s;", (id,))
+        row = c.fetchone()
+        
+        close_db_connection(conn, True)
     
-    _conn.close()
-
-    return result
+    if row:
+        result = row[0] == hashlib.sha256(pw.encode()).hexdigest()
+        return result
+    return False
 
 def delete_user_from_db(id):
-    _conn = sqlite3.connect(user_db_file_location)
-    _c = _conn.cursor()
-    _c.execute("DELETE FROM users WHERE id = ?;", (id))
-    _conn.commit()
-    _conn.close()
+    if app_config.DATABASE_TYPE == "sqlite":
+         
+        conn = get_db_connection("user")
+        c = conn.cursor()
+        c.execute("DELETE FROM users WHERE id = ?;", (id,))
+        conn.commit()
+        close_db_connection(conn)
 
-    # when we delete a user FROM database USERS, we also need to delete all his or her notes data FROM database NOTES
-    _conn = sqlite3.connect(note_db_file_location)
-    _c = _conn.cursor()
-    _c.execute("DELETE FROM notes WHERE user = ?;", (id))
-    _conn.commit()
-    _conn.close()
+        
+        conn = get_db_connection("note")
+        c = conn.cursor()
+        c.execute("DELETE FROM notes WHERE user = ?;", (id,))
+        conn.commit()
+        close_db_connection(conn)
 
-    # when we delete a user FROM database USERS, we also need to 
-    # [1] delete all his or her images FROM image pool (done in app.py)
-    # [2] delete all his or her images records FROM database IMAGES
-    _conn = sqlite3.connect(image_db_file_location)
-    _c = _conn.cursor()
-    _c.execute("DELETE FROM images WHERE owner = ?;", (id))
-    _conn.commit()
-    _conn.close()
+        
+        conn = get_db_connection("image")
+        c = conn.cursor()
+        c.execute("DELETE FROM images WHERE owner = ?;", (id,))
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+        
+        
+        c.execute("DELETE FROM users WHERE id = %s;", (id,))
+        
+        
+        c.execute("DELETE FROM notes WHERE user = %s;", (id,))
+        
+        
+        c.execute("DELETE FROM images WHERE owner = %s;", (id,))
+        
+        conn.commit()
+        close_db_connection(conn, True)
 
 def add_user(id, pw):
-    _conn = sqlite3.connect(user_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("user")
+        c = conn.cursor()
 
-    _c.execute("INSERT INTO users values(?, ?)", (id.upper(), hashlib.sha256(pw.encode()).hexdigest()))
-    
-    _conn.commit()
-    _conn.close()
+        c.execute("INSERT INTO users values(?, ?)", 
+                 (id.upper(), hashlib.sha256(pw.encode()).hexdigest()))
+        
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        c.execute("INSERT INTO users values(%s, %s)", 
+                 (id.upper(), hashlib.sha256(pw.encode()).hexdigest()))
+        
+        conn.commit()
+        close_db_connection(conn, True)
 
 def read_note_from_db(id):
-    _conn = sqlite3.connect(note_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("note")
+        c = conn.cursor()
 
-    command = "SELECT note_id, timestamp, note FROM notes WHERE user = '" + id.upper() + "';" 
-    _c.execute(command)
-    result = _c.fetchall()
+        
+        c.execute("SELECT note_id, timestamp, note FROM notes WHERE user = ?;", (id.upper(),))
+        result = c.fetchall()
 
-    _conn.commit()
-    _conn.close()
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        
+        c.execute("SELECT note_id, timestamp, note FROM notes WHERE user = %s;", (id.upper(),))
+        result = c.fetchall()
+
+        conn.commit()
+        close_db_connection(conn, True)
 
     return result
 
 def match_user_id_with_note_id(note_id):
-    # Given the note id, confirm if the current user is the owner of the note which is being operated.
-    _conn = sqlite3.connect(note_db_file_location)
-    _c = _conn.cursor()
+    
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("note")
+        c = conn.cursor()
 
-    command = "SELECT user FROM notes WHERE note_id = '" + note_id + "';" 
-    _c.execute(command)
-    result = _c.fetchone()[0]
+        
+        c.execute("SELECT user FROM notes WHERE note_id = ?;", (note_id,))
+        row = c.fetchone()
+        result = row[0] if row else None
 
-    _conn.commit()
-    _conn.close()
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        
+        c.execute("SELECT user FROM notes WHERE note_id = %s;", (note_id,))
+        row = c.fetchone()
+        result = row[0] if row else None
+
+        conn.commit()
+        close_db_connection(conn, True)
 
     return result
 
 def write_note_into_db(id, note_to_write):
-    _conn = sqlite3.connect(note_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("note")
+        c = conn.cursor()
 
-    current_timestamp = str(datetime.datetime.now())
-    _c.execute("INSERT INTO notes values(?, ?, ?, ?)", (id.upper(), current_timestamp, note_to_write, hashlib.sha1((id.upper() + current_timestamp).encode()).hexdigest()))
+        current_timestamp = str(datetime.datetime.now())
+        note_id = hashlib.sha1((id.upper() + current_timestamp).encode()).hexdigest()
+        
+        c.execute("INSERT INTO notes values(?, ?, ?, ?)", 
+                 (id.upper(), current_timestamp, note_to_write, note_id))
 
-    _conn.commit()
-    _conn.close()
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        current_timestamp = str(datetime.datetime.now())
+        note_id = hashlib.sha1((id.upper() + current_timestamp).encode()).hexdigest()
+        
+        c.execute("INSERT INTO notes values(%s, %s, %s, %s)", 
+                 (id.upper(), current_timestamp, note_to_write, note_id))
+
+        conn.commit()
+        close_db_connection(conn, True)
 
 def delete_note_from_db(note_id):
-    _conn = sqlite3.connect(note_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("note")
+        c = conn.cursor()
 
-    _c.execute("DELETE FROM notes WHERE note_id = ?;", (note_id))
+        c.execute("DELETE FROM notes WHERE note_id = ?;", (note_id,))
 
-    _conn.commit()
-    _conn.close()
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        c.execute("DELETE FROM notes WHERE note_id = %s;", (note_id,))
+
+        conn.commit()
+        close_db_connection(conn, True)
 
 def image_upload_record(uid, owner, image_name, timestamp):
-    _conn = sqlite3.connect(image_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("image")
+        c = conn.cursor()
 
-    _c.execute("INSERT INTO images VALUES (?, ?, ?, ?)", (uid, owner, image_name, timestamp))
+        c.execute("INSERT INTO images VALUES (?, ?, ?)", (uid, owner, image_name))
 
-    _conn.commit()
-    _conn.close()
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        c.execute("INSERT INTO images VALUES (%s, %s, %s)", (uid, owner, image_name))
+
+        conn.commit()
+        close_db_connection(conn, True)
 
 def list_images_for_user(owner):
-    _conn = sqlite3.connect(image_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("image")
+        c = conn.cursor()
 
-    command = "SELECT uid, timestamp, name FROM images WHERE owner = '{0}'".format(owner)
-    _c.execute(command)
-    result = _c.fetchall()
+        
+        c.execute("SELECT uid, filename, filename FROM images WHERE owner = ?", (owner,))
+        result = c.fetchall()
 
-    _conn.commit()
-    _conn.close()
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        
+        c.execute("SELECT uid, filename, filename FROM images WHERE owner = %s", (owner,))
+        result = c.fetchall()
+
+        conn.commit()
+        close_db_connection(conn, True)
 
     return result
 
 def match_user_id_with_image_uid(image_uid):
-    # Given the note id, confirm if the current user is the owner of the note which is being operated.
-    _conn = sqlite3.connect(image_db_file_location)
-    _c = _conn.cursor()
+    
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("image")
+        c = conn.cursor()
 
-    command = "SELECT owner FROM images WHERE uid = '" + image_uid + "';" 
-    _c.execute(command)
-    result = _c.fetchone()[0]
+        
+        c.execute("SELECT owner FROM images WHERE uid = ?;", (image_uid,))
+        row = c.fetchone()
+        result = row[0] if row else None
 
-    _conn.commit()
-    _conn.close()
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        
+        c.execute("SELECT owner FROM images WHERE uid = %s;", (image_uid,))
+        row = c.fetchone()
+        result = row[0] if row else None
+
+        conn.commit()
+        close_db_connection(conn, True)
 
     return result
 
 def delete_image_from_db(image_uid):
-    _conn = sqlite3.connect(image_db_file_location)
-    _c = _conn.cursor()
+    if app_config.DATABASE_TYPE == "sqlite":
+        
+        conn = get_db_connection("image")
+        c = conn.cursor()
 
-    _c.execute("DELETE FROM images WHERE uid = ?;", (image_uid))
+        c.execute("DELETE FROM images WHERE uid = ?;", (image_uid,))
 
-    _conn.commit()
-    _conn.close()
+        conn.commit()
+        close_db_connection(conn)
+    else:
+        
+        conn = get_db_connection(None)
+        c = conn.cursor()
+
+        c.execute("DELETE FROM images WHERE uid = %s;", (image_uid,))
+
+        conn.commit()
+        close_db_connection(conn, True)
 
 
 
