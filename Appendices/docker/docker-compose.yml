@@ -23,6 +23,10 @@ services:
       - ./image_pool:/app/image_pool
     command: sh -c "python init_db.py && python app.py"
 
+
+#######################################################
+
+
   # Staging service with PostgreSQL
   flask-staging:
     build:
