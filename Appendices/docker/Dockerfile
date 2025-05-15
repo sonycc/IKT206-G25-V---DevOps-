@@ -1,17 +1,32 @@
-# Use the official Python slim image
-FROM python:3.13.3-slim
+# Use a lightweight Python image
+FROM python:3.11-slim
 
-# Set working directory inside the container
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    FLASK_APP=app
+
+# Set working directory
 WORKDIR /app
 
-# Copy the source-code folder contents into the container
-COPY source-code/ .
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+ && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
+COPY source-code/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Run the app
-CMD ["python", "app.py"]
+# Copy entrypoint script
+COPY Appendices/docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
-# Expose the port the app runs on
+# Copy app source code
+COPY source-code /app
+
+# Expose port for Flask dev server
 EXPOSE 5000
+
+ENTRYPOINT ["/entrypoint.sh"]
