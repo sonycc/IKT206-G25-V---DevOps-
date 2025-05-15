@@ -23,3 +23,13 @@
 │   ├── Cosier-report.pdf
 │   └── Oscar-report.pdf
 └── ...
+
+
+
+
+
+
+
+docker build -t flask-dev -f Appendices/docker/Dockerfile .
+    if you get/entrypoint.sh error, check LV vs CRLF on EOL settings
+docker run -p 5000:5000 flask-dev

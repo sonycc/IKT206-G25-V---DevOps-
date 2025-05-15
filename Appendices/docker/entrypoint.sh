@@ -1,3 +1,4 @@
+#!/bin/sh
 set -e
 
 # Initialize database based on environment
