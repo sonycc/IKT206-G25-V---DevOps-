@@ -1,14 +1,21 @@
-version: '3'
+# version: '3'   Ommited in docker-compose V2 ??
 
 services:
+  services:
+    flask-base:
+      build:
+        context: .
+        dockerfile: Appendices/docker/Dockerfile.base
+      image: flask-base
+    entrypoint: [ "true" ]
+
+
   # Development service with SQLite
   flask-dev:
     build:
       context: .
-      dockerfile: Dockerfile.dev
+      dockerfile: Appendices/docker/Dockerfile.dev
     container_name: flask-dev
-    environment:
-      - FLASK_ENV=development
     ports:
       - "5000:5000"
     volumes:
@@ -20,10 +27,8 @@ services:
   flask-staging:
     build:
       context: .
-      dockerfile: Dockerfile.prod
+      dockerfile: Dockerfile.stage
     container_name: flask-staging
-    environment:
-      - FLASK_ENV=staging
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_HOST=postgres-staging

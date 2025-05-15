@@ -1,0 +1,16 @@
+# Use the base image
+FROM flask-base:latest
+
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV FLASK_ENV=production
+
+# Temporrary CMD to check if thigns actually stage as wanted
+CMD ["flask", "run", "--host=0.0.0.0"]
+
+
+# Production CMD (using gunicorn)
+#CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:app"]
+
+

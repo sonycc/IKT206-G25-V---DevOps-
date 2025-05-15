@@ -30,6 +30,12 @@
 
 
 
-docker build -t flask-dev -f Appendices/docker/Dockerfile .
+
+
+docker build -t flask-base -f Appendices/docker/Dockerfile.base .
     if you get/entrypoint.sh error, check LV vs CRLF on EOL settings
+docker build -t flask-dev -f Appendices/docker/Dockerfile.dev .
+docker build -t flask-stage -f Appendices/docker/Dockerfile.stage .
+
 docker run -p 5000:5000 flask-dev
+docker run -p 5000:5000 flask-stage
