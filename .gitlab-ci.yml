@@ -23,10 +23,16 @@ build-job-flask:
     - echo "Hello, $GITLAB_USER_LOGIN!"
     - cd source-code
     - pip install -r requirements.txt
-    - python app.py
-    - pytest --maxfail=1 --disable-warnings -q
+    - pytest --maxfail=1 --disable-warnings -q    
+    - python app.py &                 # Run in background
+    - sleep 5                         # Give it time to start
+    - curl -f http://localhost:5000/  # Test the app is running
+    - pkill -f app.py                 # Stop the Flask app
+
   only:
     - branches
+
+
 
 # Build and test python gunicorn (currentyl just a copy of build-job)
 build-job-gunicorn:
