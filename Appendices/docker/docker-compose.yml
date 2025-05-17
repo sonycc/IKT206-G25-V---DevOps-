@@ -1,12 +1,15 @@
-# version: '3'   Ommited in docker-compose V2 ??
+
+### Docker Compose file for Flask application with PostgreSQL
+### This file defines services for development, staging, and production environments.
+### The services pertaining Staging and Production will be moved over to kubernetes.
+
 
 services:
-  services:
-    flask-base:
-      build:
-        context: .
-        dockerfile: Appendices/docker/Dockerfile.base
-      image: flask-base
+  flask-base:
+    build:
+      context: .
+      dockerfile: Dockerfile.base
+    image: flask-base
     entrypoint: [ "true" ]
 
 
@@ -14,7 +17,7 @@ services:
   flask-dev:
     build:
       context: .
-      dockerfile: Appendices/docker/Dockerfile.dev
+      dockerfile: Dockerfile.dev
     container_name: flask-dev
     ports:
       - "5000:5000"
@@ -23,69 +26,63 @@ services:
       - ./image_pool:/app/image_pool
     command: sh -c "python init_db.py && python app.py"
 
-
-#######################################################
-
-
   # Staging service with PostgreSQL
-  flask-staging:
+  flask-stage:
     build:
       context: .
       dockerfile: Dockerfile.stage
-    container_name: flask-staging
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_HOST=postgres-staging
-      - POSTGRES_PORT=5432
-      - POSTGRES_DB=flask_app_staging
+    container_name: flask-stage
     ports:
-      - "5001:8000"
+      - "5001:5000"
+    volumes:
+      - ./database_file:/app/database_file
+      - ./image_pool:/app/image_pool
+    command: sh -c "python init_db.py && python app.py"
     depends_on:
       - postgres-staging
-    command: gunicorn --workers=2 --bind 0.0.0.0:8000 app:app
+
+  # Production service with PostgreSQL
+  flask-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile.stage
+    container_name: flask-prod
+    ports:
+      - "5002:5000"
+    volumes:
+      - ./database_file:/app/database_file
+      - ./image_pool:/app/image_pool
+    command: sh -c "python init_db.py && python app.py"
+    depends_on:
+      - postgres-production
+
+
+
 
   # PostgreSQL for staging
   postgres-staging:
-    image: postgres:14
+    image: postgres:latest
     container_name: postgres-staging
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=flask_app_staging
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres-staging-data:/var/lib/postgresql/data
 
-  # Production service with PostgreSQL
-  flask-production:
-    build:
-      context: .
-      dockerfile: Dockerfile.prod
-    container_name: flask-production
-    environment:
-      - FLASK_ENV=production
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_HOST=postgres-production
-      - POSTGRES_PORT=5432
-      - POSTGRES_DB=flask_app_production
-    ports:
-      - "5002:8000"
-    depends_on:
-      - postgres-production
-    command: gunicorn --workers=4 --bind 0.0.0.0:8000 app:app
 
   # PostgreSQL for production
   postgres-production:
-    image: postgres:14
+    image: postgres:latest
     container_name: postgres-production
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=flask_app_production
     ports:
-      - "5433:5432"
+      - "5434:5432"
     volumes:
       - postgres-production-data:/var/lib/postgresql/data
 

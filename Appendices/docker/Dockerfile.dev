@@ -1,5 +1,5 @@
 # Use the base image
-FROM flask-base:latest
+FROM flask-base
 
 ENV FLASK_ENV=development
 

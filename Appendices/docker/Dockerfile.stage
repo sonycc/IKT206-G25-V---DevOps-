@@ -1,5 +1,5 @@
 # Use the base image
-FROM flask-base:latest
+FROM flask-base
 
 RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client \
     && rm -rf /var/lib/apt/lists/*
