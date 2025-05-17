@@ -26,7 +26,7 @@ build-job-flask:
     - pytest --maxfail=1 --disable-warnings -q    
     - python app.py &                 # Run in background
     - sleep 5                         # Give it time to start
-    - curl -f http://localhost:5000/  # Test the app is running
+    - curl -f http://localhost:5050/  # Test that the app is running
     - pkill -f app.py                 # Stop the Flask app
 
   only:
@@ -35,7 +35,7 @@ build-job-flask:
 
 
 # Build and test python gunicorn (currentyl just a copy of build-job)
-build-job-gunicorn(non functional):
+build-job-gunicorn:
   image: python:3.13.3
   stage: build
   script:
@@ -43,6 +43,10 @@ build-job-gunicorn(non functional):
     - cd source-code
     - pip install -r requirements.txt
     - pytest --maxfail=1 --disable-warnings -q
+    - gunicorn -w 2 -b 0.0.0.0:6060 app:app &     # Run in background   (all examples online use -w but i am unsure what should be used here)
+    - sleep 5                                     # Give Gunicorn time to start
+    - curl http://127.0.0.1:6060/                 # Test that the app is running    
+    - pkill gunicorn                              # Stop server after test
   only:
     - branches
 
