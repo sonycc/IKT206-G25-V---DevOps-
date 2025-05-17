@@ -35,7 +35,7 @@ build-job-flask:
 
 
 # Build and test python gunicorn (currentyl just a copy of build-job)
-build-job-gunicorn:
+build-job-gunicorn(non functional):
   image: python:3.13.3
   stage: build
   script:
