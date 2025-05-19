@@ -4,6 +4,7 @@ stages:
   - docker-build
   - docker-deploy
   - kubernetes-deploy
+  - deploy
 
 
 # Test :)
@@ -47,8 +48,8 @@ build-job-gunicorn:
     - pip install -r requirements.txt
     - pytest --maxfail=1 --disable-warnings -q
     - gunicorn -w 2 -b 0.0.0.0:6000 app:app &     # Run in background,
-                                                    # All examples online use -w but i am unsure what should be used here
-                                                    # using port 6000 to avoid conflict with Flask, unsure if this is needed
+                                                  # All examples online use -w but i am unsure what should be used here
+                                                  # using port 6000 to avoid conflict with Flask, unsure if this is needed
     - sleep 5                                     # Give Gunicorn time to start
     - curl http://127.0.0.1:6000/                 # Test that the app is running    
     - pkill gunicorn                              # Stop server after test
