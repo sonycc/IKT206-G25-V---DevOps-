@@ -1,5 +1,12 @@
-# Test building the project
+stages:
+  - test
+  - python-build
+  - docker-build
+  - docker-deploy
+  - kubernetes-deploy
 
+
+# Test :)
 test-job1:
   stage: test
   script:
@@ -18,9 +25,8 @@ test-job2:
 # Build and test python flask
 build-job-flask:
   image: python:3.13.3
-  stage: build
+  stage: python-build
   script:
-    - echo "Hello, $GITLAB_USER_LOGIN!"
     - cd source-code
     - pip install -r requirements.txt
     - pytest --maxfail=1 --disable-warnings -q    
@@ -32,14 +38,11 @@ build-job-flask:
   only:
     - branches
 
-
-
-# Build and test python gunicorn (currentyl just a copy of build-job)
+# Build and test python gunicorn
 build-job-gunicorn:
   image: python:3.13.3
-  stage: build
+  stage: python-build
   script:
-    - echo "Hello, $GITLAB_USER_LOGIN!"
     - cd source-code
     - pip install -r requirements.txt
     - pytest --maxfail=1 --disable-warnings -q
@@ -56,5 +59,6 @@ build-job-gunicorn:
 deploy-prod:
   stage: deploy
   script:
+    - echo "Hello, $GITLAB_USER_LOGIN!"
     - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
   environment: production
