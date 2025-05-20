@@ -82,7 +82,7 @@ docker-build-and-push:
   only:
     - main
     - sondre
-  **privileged: true**
+  privileged: true
 
 deploy-prod:
   stage: deploy
