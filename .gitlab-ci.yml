@@ -1,10 +1,10 @@
 stages:
-  - test
-  - python-build
-  - docker-build
-  - docker-deploy
-  - kubernetes-deploy
-  - deploy
+  - test              # Test, done
+  - python-build      # Build and test python, done
+  - docker-build      # 
+  - docker-deploy     #
+  - kubernetes-deploy #
+  - deploy            # Deploy 
 
 
 # Test :)
@@ -56,6 +56,26 @@ build-job-gunicorn:
   only:
     - branches
 
+
+
+docker-build-and-push:
+  image: docker:latest
+  stage: docker-build
+  services:
+    - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login registry.internal.uia.no -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build -t flask-base -f Appendices/docker/Dockerfile.base .
+    - docker push registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-base
+    - docker build -t registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-dev -f Appendices/docker/Dockerfile.dev .
+    - docker push registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-dev
+    - docker build -t registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-stage -f Appendices/docker/Dockerfile.stage .
+    - docker push registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-stage
+  only:
+    - main
+    - sondre
 
 deploy-prod:
   stage: deploy
