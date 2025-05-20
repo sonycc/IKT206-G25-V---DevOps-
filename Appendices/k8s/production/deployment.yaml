@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-dev
+  namespace: flask-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flask-dev
+  template:
+    metadata:
+      labels:
+        app: flask-dev
+    spec:
+      containers:
+      - name: flask-dev
+        image: flask-dev:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
