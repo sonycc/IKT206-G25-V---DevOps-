@@ -64,10 +64,9 @@ docker-build-and-push:
     - name: docker:20.10.16-dind
       alias: docker
   stage: docker-build
-
-  #variables:
-   # DOCKER_HOST: tcp://docker:2375/
-    #DOCKER_TLS_CERTDIR: ""
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
 
