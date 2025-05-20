@@ -59,9 +59,9 @@ build-job-gunicorn:
 
 
 docker-build-and-push:
-  image: $CI_REGISTRY/ikt206-g-25v-devops/group24/docker:20.10.16
+  image: docker:20.10.16
   services:
-    - name: $CI_REGISTRY/ikt206-g-25v-devops/group24/docker:20.10.16-dind
+    - name: docker:20.10.16-dind
       alias: docker
   stage: docker-build
 
