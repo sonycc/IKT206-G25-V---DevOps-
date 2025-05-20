@@ -59,19 +59,25 @@ build-job-gunicorn:
 
 
 docker-build-and-push:
-  image: docker:latest
+  image: docker:20.10.16
   stage: docker-build
   services:
-    - docker:dind
+    - docker:20.10.16-dind
   variables:
+    DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login registry.internal.uia.no -u "$CI_REGISTRY_USER" --password-stdin
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+
     - docker build -t flask-base -f Appendices/docker/Dockerfile.base .
-    - docker build -t registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-dev -f Appendices/docker/Dockerfile.dev .
-    - docker push registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-dev
-    - docker build -t registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-stage -f Appendices/docker/Dockerfile.stage .
-    - docker push registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-stage
+    
+    - docker pull $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-dev || true
+    - docker build -t $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-dev -f Appendices/docker/Dockerfile.dev .
+    - docker push $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-dev
+   
+    - docker pull $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage || true
+    - docker build -t $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage -f Appendices/docker/Dockerfile.stage .
+    - docker push $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage
   only:
     - main
     - sondre
