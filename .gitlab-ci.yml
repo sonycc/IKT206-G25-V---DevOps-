@@ -3,14 +3,7 @@ stages:
 
 docker-test:
   stage: test
-  image: docker:latest
-  services:
-    - docker:dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375/
-    DOCKER_TLS_CERTDIR: ""
   script:
     - echo "Testing if Docker is running..."
     - docker version
-    - docker info
     - docker run hello-world
