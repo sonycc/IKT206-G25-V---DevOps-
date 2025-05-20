@@ -1,4 +1,4 @@
-build:
+build-base:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:latest
@@ -14,12 +14,7 @@ build:
         }
       }
   script:
-    - --context=$CI_PROJECT_DIR
-      --dockerfile=Appendices/docker/Dockerfile.base
-      --destination=$CI_REGISTRY_IMAGE/flask-base
-    - --context=$CI_PROJECT_DIR
-      --dockerfile=Appendices/docker/Dockerfile.dev
-      --destination=$CI_REGISTRY_IMAGE/flask-dev
+    - --context=$CI_PROJECT_DIR --dockerfile=Appendices/docker/Dockerfile.base --destination=$CI_REGISTRY_IMAGE/flask-base
   only:
     - main
     - sondre
