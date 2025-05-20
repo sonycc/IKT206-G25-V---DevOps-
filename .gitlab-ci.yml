@@ -1,6 +1,6 @@
 build:
   stage: build
-  image: quay.io/buildah/stable
+  image: quay.io/buildah/stable:v1.28
   variables:
     # Use vfs with buildah. Docker offers overlayfs as a default, but Buildah
     # cannot stack overlayfs on top of another overlayfs filesystem.
@@ -14,7 +14,7 @@ build:
     # GitLab container registry credentials taken from the
     # [predefined CI/CD variables](../variables/_index.md#predefined-cicd-variables)
     # to authenticate to the registry.
-    - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "sonrekkk" --password-stdin $CI_REGISTRY
   script:
     - buildah images
     - buildah build -t $FQ_IMAGE_NAME
