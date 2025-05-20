@@ -14,17 +14,15 @@ build:
         }
       }
   script:
-    - echo "Building base image..."
-    - /kaniko/executor
-        --context "$CI_PROJECT_DIR"
-        --dockerfile "Appendices/docker/Dockerfile.base"
-        --destination "$CI_REGISTRY_IMAGE/flask-base"
-
-    - echo "Building dev image..."
-    - /kaniko/executor
-        --context "$CI_PROJECT_DIR"
-        --dockerfile "Appendices/docker/Dockerfile.dev"
-        --destination "$CI_REGISTRY_IMAGE/flask-dev"
+    - >
+      /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "Appendices/docker/Dockerfile.base"
+      --destination "${CI_REGISTRY_IMAGE}/flask-base" &&
+      /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "Appendices/docker/Dockerfile.dev"
+      --destination "${CI_REGISTRY_IMAGE}/flask-dev"
   only:
     - main
     - sondre
