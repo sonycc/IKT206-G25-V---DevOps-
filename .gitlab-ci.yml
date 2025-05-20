@@ -3,7 +3,9 @@ stages:
 
 docker-test:
   stage: test
+  image: docker:latest
   script:
     - echo "Testing if Docker is running..."
     - docker version
+    - docker info
     - docker run hello-world
