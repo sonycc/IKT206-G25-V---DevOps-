@@ -2,7 +2,7 @@ build:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:latest
-    entrypoint: [""]
+    entrypoint: ["/kaniko/executor"]
   variables:
     DOCKER_AUTH_CONFIG: >
       {
@@ -14,15 +14,12 @@ build:
         }
       }
   script:
-    - >
-      /kaniko/executor
-      --context "${CI_PROJECT_DIR}"
-      --dockerfile "Appendices/docker/Dockerfile.base"
-      --destination "${CI_REGISTRY_IMAGE}/flask-base" &&
-      /kaniko/executor
-      --context "${CI_PROJECT_DIR}"
-      --dockerfile "Appendices/docker/Dockerfile.dev"
-      --destination "${CI_REGISTRY_IMAGE}/flask-dev"
+    - --context=$CI_PROJECT_DIR
+      --dockerfile=Appendices/docker/Dockerfile.base
+      --destination=$CI_REGISTRY_IMAGE/flask-base
+    - --context=$CI_PROJECT_DIR
+      --dockerfile=Appendices/docker/Dockerfile.dev
+      --destination=$CI_REGISTRY_IMAGE/flask-dev
   only:
     - main
     - sondre
