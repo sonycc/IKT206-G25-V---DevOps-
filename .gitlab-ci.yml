@@ -9,7 +9,7 @@ build:
     # Newer versions of docker can handle the OCI format, but older versions, like
     # the one shipped with Fedora 30, cannot handle the format.
     BUILDAH_FORMAT: docker
-    ##FQ_IMAGE_NAME: "$CI_REGISTRY_IMAGE/test"
+    FQ_IMAGE_NAME: "$CI_REGISTRY_IMAGE/test"
   before_script:
     # GitLab container registry credentials taken from the
     # [predefined CI/CD variables](../variables/_index.md#predefined-cicd-variables)
@@ -17,6 +17,6 @@ build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - buildah images
-    ##- buildah build -t $FQ_IMAGE_NAME
-    ##- buildah images
-    ##- buildah push $FQ_IMAGE_NAME
+    - buildah build -t $FQ_IMAGE_NAME
+    - buildah images
+    - buildah push $FQ_IMAGE_NAME
