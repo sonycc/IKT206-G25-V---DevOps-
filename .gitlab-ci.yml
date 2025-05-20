@@ -67,3 +67,4 @@ deploy-prod:
   allow_failure: true
   only:
     - main
+    - sondre
