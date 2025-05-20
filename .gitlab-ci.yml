@@ -10,9 +10,7 @@ docker-test:
     - echo "Testing if Docker is running..."
     - docker version
     - docker run hello-world
-  tags:
-    - docker
   before_script:
     - sleep 10  # extra wait time for Docker to start
     - echo "Docker is running, proceeding with tests..."
-    
+
