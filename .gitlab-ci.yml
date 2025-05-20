@@ -67,9 +67,10 @@ docker-build-and-push:
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
-  script:
+  before_script:
+    - docker info
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
-
+  script:
     - docker build -t flask-base -f Appendices/docker/Dockerfile.base .
     
     - docker pull $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-dev || true
