@@ -97,6 +97,11 @@ deploy-to-staging:
     # Check access to the cluster
     - kubectl get namespaces
     - kubectl get nodes
+
+    # Create namespace if it doesn't exist
+    - kubectl apply -f Appendices/k8s/namespaces.yaml
+
+    # Deploy the application
     - kubectl apply -f Appendices/k8s/staging.yaml
   environment:
     name: staging
