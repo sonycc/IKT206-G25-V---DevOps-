@@ -93,11 +93,8 @@ delete-group24-namespaces:
   script:
     - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
     - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
-    - |
-      for ns in group24-staging group24-production; do
-        echo "Deleting namespace: $ns"
-        kubectl delete namespace "$ns" --ignore-not-found
-      done
+    - kubectl delete namespace group24-staging --ignore-not-found
+    - kubectl delete namespace group24-production --ignore-not-found
   #when: manual
   only:
     - main
