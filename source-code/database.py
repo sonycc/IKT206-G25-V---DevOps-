@@ -33,7 +33,7 @@ if app_config.DATABASE_TYPE == "sqlite":
         
         conn = sqlite3.connect(note_db_file_location)
         c = conn.cursor()
-        c.execute("CREATE TABLE IF NOT EXISTS notes (user TEXT, timestamp TEXT, note TEXT, note_id TEXT PRIMARY KEY);")
+        c.execute("CREATE TABLE IF NOT EXISTS notes (userr TEXT, timestamp TEXT, note TEXT, note_id TEXT PRIMARY KEY);")
         conn.commit()
         conn.close()
         
@@ -85,7 +85,7 @@ else:
             
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS notes (
-                    user TEXT,
+                    userr TEXT,
                     timestamp TEXT,
                     note TEXT,
                     note_id TEXT PRIMARY KEY
@@ -197,7 +197,7 @@ def delete_user_from_db(id):
         
         conn = get_db_connection("note")
         c = conn.cursor()
-        c.execute("DELETE FROM notes WHERE user = ?;", (id,))
+        c.execute("DELETE FROM notes WHERE userr = ?;", (id,))
         conn.commit()
         close_db_connection(conn)
 
@@ -216,7 +216,7 @@ def delete_user_from_db(id):
         c.execute("DELETE FROM users WHERE id = %s;", (id,))
         
         
-        c.execute("DELETE FROM notes WHERE user = %s;", (id,))
+        c.execute("DELETE FROM notes WHERE userr = %s;", (id,))
         
         
         c.execute("DELETE FROM images WHERE owner = %s;", (id,))
@@ -253,7 +253,7 @@ def read_note_from_db(id):
         c = conn.cursor()
 
         
-        c.execute("SELECT note_id, timestamp, note FROM notes WHERE user = ?;", (id.upper(),))
+        c.execute("SELECT note_id, timestamp, note FROM notes WHERE userr = ?;", (id.upper(),))
         result = c.fetchall()
 
         conn.commit()
@@ -264,7 +264,7 @@ def read_note_from_db(id):
         c = conn.cursor()
 
         
-        c.execute("SELECT note_id, timestamp, note FROM notes WHERE user = %s;", (id.upper(),))
+        c.execute("SELECT note_id, timestamp, note FROM notes WHERE userr = %s;", (id.upper(),))
         result = c.fetchall()
 
         conn.commit()
@@ -280,7 +280,7 @@ def match_user_id_with_note_id(note_id):
         c = conn.cursor()
 
         
-        c.execute("SELECT user FROM notes WHERE note_id = ?;", (note_id,))
+        c.execute("SELECT userr FROM notes WHERE note_id = ?;", (note_id,))
         row = c.fetchone()
         result = row[0] if row else None
 
@@ -292,7 +292,7 @@ def match_user_id_with_note_id(note_id):
         c = conn.cursor()
 
         
-        c.execute("SELECT user FROM notes WHERE note_id = %s;", (note_id,))
+        c.execute("SELECT userr FROM notes WHERE note_id = %s;", (note_id,))
         row = c.fetchone()
         result = row[0] if row else None
 
