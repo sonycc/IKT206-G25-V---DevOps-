@@ -123,6 +123,7 @@ deploy-to-staging:
 
     # Deploy the application
     - kubectl apply -f Appendices/k9s/staging.yaml
+    - kubectl apply -f Appendices/k9s/postgres-staging.yaml
   environment:
     name: staging
     url: http://flask-service.group24-staging.svc.cluster.local
