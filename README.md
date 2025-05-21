@@ -63,8 +63,3 @@ sudo gitlab-runner register -n \
     sudo systemctl enable gitlab-runner
     sudo systemctl status gitlab-runner
     gitlab-runner status
-
-
-
-
-

@@ -95,7 +95,7 @@ delete-group24-namespaces:
     - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
     - kubectl delete namespace group24-staging --ignore-not-found
     - kubectl delete namespace group24-production --ignore-not-found
-  #when: manual
+  when: manual  #THIS WILL DELETE THE NAMESPACES AND ALL SECRETS WILL NEED TO BE RECREATED
   only:
     - main
     - sondre
