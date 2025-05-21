@@ -111,8 +111,8 @@ deploy-to-staging:
     - main
     - sondre
 
-# Test deployment connectivity
-test-flask-in-k8s:
+# Test staging-deployment connectivity
+test-staging-deployment-connectivity:
   stage: deploy-test
   image:
     name: bitnami/kubectl:1.14
@@ -127,6 +127,50 @@ test-flask-in-k8s:
     - branches
 
 
+
+
+# Deploy to staging
+deploy-to-production:
+  stage: deploy
+  image:
+    name: bitnami/kubectl:1.14
+    entrypoint: [""]
+  script:
+    - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
+    - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
+
+    # Check access to the cluster
+    - kubectl get namespaces
+    - kubectl get nodes
+
+    # Create namespace if it doesn't exist
+    - kubectl apply -f Appendices/k9s/namespaces.yaml
+
+    # Deploy the application
+    - kubectl apply -f Appendices/k9s/staging.yaml
+  environment:
+    name: staging
+    url: http://flask-service.group24-staging.svc.cluster.local
+  when: manual
+  only:
+    - main
+    - sondre
+
+# Test staging-deployment connectivity
+test-produciton-deployment-connectivity:
+  stage: deploy-test
+  image:
+    name: bitnami/kubectl:1.14
+    entrypoint: [""]
+  script:
+    - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
+    - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
+    - kubectl port-forward svc/flask-service 5000:80 -n group24-staging &   # Forward port in background
+    - sleep 5
+    - curl -f http://localhost:5000/
+  when: manual
+  only:
+    - branches
 
 
 deploy-prod:
