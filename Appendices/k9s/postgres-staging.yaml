@@ -48,6 +48,8 @@ spec:
               key: POSTGRES_PASSWORD
         - name: POSTGRES_DB
           value: flask_app_staging
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
         volumeMounts:
         - name: postgres-data
           mountPath: /var/lib/postgresql/data
