@@ -84,6 +84,24 @@ docker-build-and-push:
     - sondre
   
 
+# Delete kubernetes namespaces to clean up
+delete-group24-namespaces:
+  stage: cleanup
+  image:
+    name: bitnami/kubectl:1.14
+    entrypoint: [""]
+  script:
+    - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
+    - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
+    - |
+      for ns in group24-staging group24-production; do
+        echo "Deleting namespace: $ns"
+        kubectl delete namespace "$ns" --ignore-not-found
+      done
+  #when: manual
+  only:
+    - main
+
 
 # Deploy to staging
 deploy-to-staging:
