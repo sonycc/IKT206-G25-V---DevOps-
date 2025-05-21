@@ -13,6 +13,8 @@ spec:
       labels:
         app: flask-app
     spec:
+      imagePullSecrets:
+        - name: gitlab-registry-secret
       containers:
         - name: flask-container
           image: registry.gitlab.com/ikt206-g-25v-devops/group24/eksam-handin/flask-stage:latest
