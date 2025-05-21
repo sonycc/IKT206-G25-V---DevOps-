@@ -1,18 +1,3 @@
-Solution requirements:
-    Automated testing with test coverage
-    Automated deployment to staging environment
-    Automated deployment to production environments with manual approvement
-    Both staging and production environment hosted in Kubernetes as separate namespaces
-    Development should use an SQLite database for simplicity
-    Staging and production should use a postgres database
-    Staging and production should use Gunicorn (https://gunicorn.org/ 
-    Source code should not be stored in the container hosted in Kubernetes
-    Container images should be stored in GitLab container registry
-    Local GitLab EE must be used for git repository
-    Local Kubernets must be used for hosting the application
-
-
-
 
 
 
@@ -46,13 +31,28 @@ Solution requirements:
 
 
 
+#install the gitlab-runner
+    curl -L https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh | sudo bash
+    sudo apt-get install gitlab-runner
+    gitlab-runner 
+
+#setup the gitlab runner
+sudo gitlab-runner register -n \
+    --url "https://gitlab.internal.uia.no" \
+    --registration-token glrt-t3_39Ex9BSmgmB21KaNAc96 \
+    --executor docker \
+    --description "My Docker Runner" \
+    --docker-image "docker:24.0.5" \
+    --docker-privileged \
+    --docker-volumes "/certs/client"
+  
+#setup gitlab-runner to always run
+    sudo systemctl start gitlab-runner
+    sudo systemctl enable gitlab-runner
+    sudo systemctl status gitlab-runner
+    gitlab-runner status
 
 
 
-docker build -t flask-base -f Appendices/docker/Dockerfile.base .
-    if you get/entrypoint.sh error, check LV vs CRLF on EOL settings
-docker build -t flask-dev -f Appendices/docker/Dockerfile.dev .
-docker build -t flask-stage -f Appendices/docker/Dockerfile.stage .
 
-docker run -p 5000:5000 flask-dev
-docker run -p 5000:5000 flask-stage
+
