@@ -101,6 +101,7 @@ delete-group24-namespaces:
   #when: manual
   only:
     - main
+    - sondre
 
 
 # Deploy to staging
