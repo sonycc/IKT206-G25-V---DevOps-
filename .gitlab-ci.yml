@@ -1,12 +1,11 @@
 stages:
-  - cleanup           # Kill off namespaces 
-  - deploy            # Deploy 
-  - deploy-test       # Test deployment
-  #deploy at front.
   - test              # Test, done
   - python-build      # Build and test python, done
   - docker-build      # 
   - docker-deploy     #
+  - cleanup           # Kill off namespaces 
+  - deploy            # Deploy 
+  - deploy-test       # Test deployment
   - kubernetes-deploy #
 
 
