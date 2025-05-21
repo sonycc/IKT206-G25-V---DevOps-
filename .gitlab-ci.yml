@@ -70,10 +70,11 @@ build:
     DOCKER_TLS_CERTDIR: "/certs"
   script:
     - docker build -t flask-base -f Appendices/docker/Dockerfile.base .
-    - docker run flask-base
+    - docker build -t flask-dev -f Appendices/docker/Dockerfile.dev .
+    - docker run flask-dev
 
 docker-build-and-push:
-  image: docker:20.10.16
+  image: docker:24.0.5
   services:
     - name: docker:20.10.16-dind
       alias: docker
