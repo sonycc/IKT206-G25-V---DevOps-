@@ -1,5 +1,6 @@
 stages:
   - deploy            # Deploy 
+  - deploy-test       # Test deployment
   #deploy at front.
   - test              # Test, done
   - python-build      # Build and test python, done
@@ -109,6 +110,19 @@ deploy-to-staging:
   only:
     - main
     - sondre
+
+# Test deployment connectivity
+test-flask-in-k8s:
+  stage: deploy-test
+  image: bitnami/kubectl:1.14
+  script:
+    - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
+    - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
+    - kubectl port-forward svc/flask-service 5000:80 -n group24-staging &   # Forward port in background
+    - sleep 5
+    - curl -f http://localhost:5000/
+  only:
+    - branches
 
 
 
