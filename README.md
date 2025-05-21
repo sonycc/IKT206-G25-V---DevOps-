@@ -1,4 +1,16 @@
+Solution requirements
 
+    Automated testing with test coverage
+    Automated deployment to staging environment
+    Automated deployment to production environments with manual approvement
+    Both staging and production environment hosted in Kubernetes as separate namespaces
+    Development should use an SQLite database for simplicity
+    Staging and production should use a postgres database
+    Staging and production should use Gunicorn (https://gunicorn.org/ 
+    Source code should not be stored in the container hosted in Kubernetes
+    Container images should be stored in GitLab container registry
+    Local GitLab EE must be used for git repository
+    Local Kubernets must be used for hosting the application
 
 
 ├── Presentation.mp4

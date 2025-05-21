@@ -1,10 +1,11 @@
 stages:
+  - deploy            # Deploy 
+  #deploy at front.
   - test              # Test, done
   - python-build      # Build and test python, done
   - docker-build      # 
   - docker-deploy     #
   - kubernetes-deploy #
-  - deploy            # Deploy 
 
 
 # Test :)
@@ -81,6 +82,26 @@ docker-build-and-push:
     - main
     - sondre
   
+
+
+# Deploy to staging
+deploy-to-staging:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  script:
+    - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
+    - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
+    - kubectl get namespaces                        # Check access
+    - kubectl apply -f Appendices/k8s/staging.yaml
+  environment:
+    name: staging
+    url: http://flask-service.group24-staging.svc.cluster.local
+  only:
+    - main
+    - sondre
+
+
+
 
 deploy-prod:
   stage: deploy

@@ -1,21 +1,21 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: Staging
 metadata:
-  name: flask-dev
-  namespace: flask-dev
+  name: flask-stage
+  namespace: Staging
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: flask-dev
+      app: flask-stage
   template:
     metadata:
       labels:
-        app: flask-dev
+        app: flask-stage
     spec:
       containers:
-      - name: flask-dev
-        image: flask-dev:latest
+      - name: flask-stage
+        image: flask-stage:latest
         imagePullPolicy: Never
         ports:
         - containerPort: 8000
