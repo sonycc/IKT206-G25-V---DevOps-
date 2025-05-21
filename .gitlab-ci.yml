@@ -58,21 +58,7 @@ build-job-gunicorn:
 
 
 
-
-build:
-  stage: docker-build
-  image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
-  before_script:
-    - docker info
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-  script:
-    - docker build -t flask-base -f Appendices/docker/Dockerfile.base .
-    - docker build -t flask-dev -f Appendices/docker/Dockerfile.dev .
-    - docker run flask-dev
-
+# Build docker image and push to registry
 docker-build-and-push:
   image: docker:24.0.5
   services:
@@ -88,8 +74,9 @@ docker-build-and-push:
     
     - docker build -t $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-dev -f Appendices/docker/Dockerfile.dev .
     - docker push $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-dev
-   
 
+    - docker build -t $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage -f Appendices/docker/Dockerfile.stage .
+    - docker push $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage
   only:
     - main
     - sondre
