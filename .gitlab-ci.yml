@@ -99,10 +99,10 @@ deploy-to-staging:
     - kubectl get nodes
 
     # Create namespace if it doesn't exist
-    - kubectl apply -f Appendices/k8s/namespaces.yaml
+    - kubectl apply -f Appendices/k9s/namespaces.yaml
 
     # Deploy the application
-    - kubectl apply -f Appendices/k8s/staging.yaml
+    - kubectl apply -f Appendices/k9s/staging.yaml
   environment:
     name: staging
     url: http://flask-service.group24-staging.svc.cluster.local
