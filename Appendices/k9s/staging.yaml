@@ -17,7 +17,7 @@ spec:
         - name: gitlab-registry-secret
       containers:
         - name: flask-container
-          image: registry.gitlab.com/ikt206-g-25v-devops/group24/eksam-handin/flask-stage:latest
+          image: registry.internal.uia.no/ikt206-g-25v-devops/group24/eksam-handin/flask-stage:latest
           ports:
             - containerPort: 5000
           resources:
