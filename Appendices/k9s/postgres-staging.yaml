@@ -39,12 +39,12 @@ spec:
         - name: POSTGRES_USER
           valueFrom:
             secretKeyRef:
-              name: postgres-secrets 
+              name: client-postgres-secrets 
               key: POSTGRES_USER
         - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: postgres-secrets 
+              name: client-postgres-secrets 
               key: POSTGRES_PASSWORD
         - name: POSTGRES_DB
           value: flask_app_staging
