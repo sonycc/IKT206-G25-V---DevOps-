@@ -93,7 +93,10 @@ deploy-to-staging:
   script:
     - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
     - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
-    - kubectl get namespaces                        # Check access
+
+    # Check access to the cluster
+    - kubectl get namespaces
+    - kubectl get nodes
     - kubectl apply -f Appendices/k8s/staging.yaml
   environment:
     name: staging
