@@ -1,4 +1,5 @@
 stages:
+  - cleanup           # Kill off namespaces 
   - deploy            # Deploy 
   - deploy-test       # Test deployment
   #deploy at front.
