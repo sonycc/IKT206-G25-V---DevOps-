@@ -9,13 +9,12 @@ stages:
   - kubernetes-deploy #
 
 
+## test
 # Test :)
 TEST-job1:
   stage: test
   script:
     - echo "This job tests something"
-
-
 TEST-job2:
   stage: test
   script:
@@ -25,6 +24,7 @@ TEST-job2:
     - sleep 20
 
 
+## python-build
 # Build and test python flask
 build-job-flask:
   image: python:3.13.3
@@ -59,7 +59,7 @@ build-job-gunicorn:
     - branches
 
 
-
+## docker-build
 # Build docker image and push to registry
 docker-build-and-push:
   image: docker:24.0.5
