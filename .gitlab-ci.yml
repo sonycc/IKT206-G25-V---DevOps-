@@ -1,5 +1,5 @@
 stages:
-  - test              # Test, done
+  - test              # Test  
   - python-build      # Build and test python, done
   - docker-build      # 
   - docker-deploy     #
