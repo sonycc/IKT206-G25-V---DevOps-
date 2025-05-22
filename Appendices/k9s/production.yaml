@@ -33,17 +33,17 @@ spec:
             - name: POSTGRES_HOST
               valueFrom:
                 secretKeyRef:
-                  name: flask-secrets
+                  name: client-postgres-secrets
                   key: POSTGRES_HOST
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
-                  name: flask-secrets
+                  name: client-postgres-secrets
                   key: POSTGRES_USER
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: flask-secrets
+                  name: client-postgres-secrets
                   key: POSTGRES_PASSWORD
 ---
 apiVersion: v1
