@@ -107,6 +107,7 @@ deploy-to-staging:
     # Deploy the application
     - kubectl apply -f Appendices/k9s/staging.yaml
     - kubectl apply -f Appendices/k9s/postgres-staging.yaml
+    - kubectl delete pods --all -n group24-staging
   environment:
     name: staging
     url: http://flask-service.group24-staging.svc.cluster.local
@@ -154,6 +155,7 @@ deploy-to-production:
     # Deploy the application
     - kubectl apply -f Appendices/k9s/production.yaml
     - kubectl apply -f Appendices/k9s/postgres-production.yaml
+    - kubectl delete pods --all -n group24-production
   environment:
     name: production
     url: http://flask-service.group24-production.svc.cluster.local
