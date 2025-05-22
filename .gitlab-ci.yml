@@ -135,6 +135,8 @@ deploy-to-staging:
 # Test staging-deployment connectivity
 test-staging-deployment-connectivity:
   stage: deploy-test
+  needs:
+    - deploy-to-staging
   image:
     name: bitnami/kubectl:1.14
     entrypoint: [""]
@@ -168,11 +170,11 @@ deploy-to-production:
     - kubectl apply -f Appendices/k9s/namespaces.yaml
 
     # Deploy the application
-    - kubectl apply -f Appendices/k9s/staging.yaml
+    - kubectl apply -f Appendices/k9s/production.yaml
+    - kubectl apply -f Appendices/k9s/postgres-production.yaml
   environment:
-    name: staging
-    url: http://flask-service.group24-staging.svc.cluster.local
-  when: manual
+    name: produiction
+    url: http://flask-service.group24-production.svc.cluster.local
   only:
     - main
     - sondre
@@ -180,15 +182,17 @@ deploy-to-production:
 # Test staging-deployment connectivity
 test-produciton-deployment-connectivity:
   stage: deploy-test
+  needs:
+    - deploy-to-production
   image:
     name: bitnami/kubectl:1.14
     entrypoint: [""]
   script:
     - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
     - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
-    - kubectl port-forward svc/flask-service 5000:80 -n group24-staging &   # Forward port in background
+    - kubectl port-forward svc/flask-service 6000:6000 -n group24-production &   # Forward port in background
     - sleep 5
-    - curl -f http://localhost:5000/
+    - curl -f http://localhost:6000/
   when: manual
   only:
     - branches
@@ -196,6 +200,9 @@ test-produciton-deployment-connectivity:
 
 TEST-deploy-prod:
   stage: deploy
+  needs:
+    - test-staging-deployment-connectivity
+    - test-produciton-deployment-connectivity
   script:
     - echo "Hello, $GITLAB_USER_LOGIN!"
     - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
