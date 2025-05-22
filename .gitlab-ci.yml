@@ -199,7 +199,7 @@ test-production-deployment-connectivity:
 
 
 TEST-deploy-prod:
-  stage: deploy
+  stage: deploy-test
   needs:
     - test-staging-deployment-connectivity
     - test-produciton-deployment-connectivity
