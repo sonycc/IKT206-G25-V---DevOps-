@@ -173,14 +173,14 @@ deploy-to-production:
     - kubectl apply -f Appendices/k9s/production.yaml
     - kubectl apply -f Appendices/k9s/postgres-production.yaml
   environment:
-    name: produiction
+    name: production
     url: http://flask-service.group24-production.svc.cluster.local
   only:
     - main
     - sondre
 
 # Test staging-deployment connectivity
-test-produciton-deployment-connectivity:
+test-production-deployment-connectivity:
   stage: deploy-test
   needs:
     - deploy-to-production
