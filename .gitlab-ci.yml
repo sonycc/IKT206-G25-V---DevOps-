@@ -45,6 +45,8 @@ build-job-flask:
 build-job-gunicorn:
   image: python:3.13.3
   stage: python-build
+  needs:
+    - build-job-flask
   script:
     - cd source-code
     - pip install -r requirements.txt
