@@ -1,11 +1,12 @@
 stages:
+  - deploy-test       # Test deployment 
   - test              # Test, done
   - python-build      # Build and test python, done
   - docker-build      # 
   - docker-deploy     #
   - cleanup           # Kill off namespaces 
   - deploy            # Deploy 
-  - deploy-test       # Test deployment
+  #- deploy-test       # Test deployment
   - kubernetes-deploy #
 
 
@@ -141,7 +142,7 @@ test-staging-deployment-connectivity:
   script:
     - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
     - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
-    #- kubectl port-forward svc/flask-service 5000:5000 -n group24-staging &   # Forward port in background
+    - kubectl port-forward svc/flask-service 5000:5000 -n group24-staging &   # Forward port in background
     - sleep 5
     - curl -f http://localhost:5000/
   only:
