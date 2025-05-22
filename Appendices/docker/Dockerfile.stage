@@ -7,10 +7,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends postgresql-clie
 ENV FLASK_ENV=production
 
 # Temporrary CMD to check if thigns actually stage as wanted
-CMD ["flask", "run", "--host=0.0.0.0"]
+# CMD ["flask", "run", "--host=0.0.0.0"]
 
 
 # Production CMD (using gunicorn)
-#CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:app"]
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:app"]
 
 
