@@ -6,11 +6,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends postgresql-clie
 
 ENV FLASK_ENV=production
 
-# Temporrary CMD to check if thigns actually stage as wanted
-# CMD ["flask", "run", "--host=0.0.0.0"]
+# Compile all Python source files to .pyc
+RUN python -m compileall -b /app
 
+# Remove all source, dev and testing files to avoid shipping source code
+RUN rm -rf /app/tests \
+    /app/.pytest_cache \
+    /app/*.py \
+    /app/*.md \
+    /app/*.ps1 \
+    /app/*.bat \
+    /app/*.txt \
+    /app/.gitignore
 
-# Production CMD (using gunicorn)
+    
+# Run with Gunicorn
 CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:app"]
 
 
