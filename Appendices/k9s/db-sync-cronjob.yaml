@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sync-prod-to-staging-db
+  namespace: group24-staging
+spec:
+  schedule: "0 3 * * 0"  # Every Sunday at 3 AM
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: db-sync
+            image: postgres:latest
+            env:
+              - name: PROD_DB_HOST
+                value: "postgres-production.group24-production.svc.cluster.local"
+              - name: PROD_DB_USER
+                valueFrom:
+                  secretKeyRef:
+                    name: db-postgres-secrets
+                    key: POSTGRES_USER
+              - name: PROD_DB_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: db-postgres-secrets
+                    key: POSTGRES_PASSWORD
+              - name: STAGING_DB_HOST
+                value: "postgres-staging.group24-staging.svc.cluster.local"
+              - name: STAGING_DB_USER
+                valueFrom:
+                  secretKeyRef:
+                    name: db-postgres-secrets
+                    key: POSTGRES_USER
+              - name: STAGING_DB_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: db-postgres-secrets
+                    key: POSTGRES_PASSWORD
+            command:
+            - /bin/sh
+            - -c
+            - |
+              pg_dump -h $PROD_DB_HOST -U $PROD_DB_USER -d flask_app_production -Fc -f /tmp/prod.dump
+              pg_restore -h $STAGING_DB_HOST -U $STAGING_DB_USER -d flask_app_staging -c /tmp/prod.dump
+          restartPolicy: OnFailure
