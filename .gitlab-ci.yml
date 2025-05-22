@@ -3,7 +3,6 @@ stages:
   - python-build      # Build and test python, done
   - docker-build      # 
   - docker-deploy     #
-  - cleanup           # Kill off namespaces 
   - deploy            # Deploy 
   - deploy-test       # Test deployment
   - kubernetes-deploy #
@@ -83,23 +82,6 @@ docker-build-and-push:
 
     - docker build -t $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage -f Appendices/docker/Dockerfile.stage .
     - docker push $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage
-  only:
-    - main
-    - sondre
-  
-
-# Delete kubernetes namespaces to clean up
-delete-group24-namespaces:
-  stage: cleanup
-  image:
-    name: bitnami/kubectl:1.14
-    entrypoint: [""]
-  script:
-    - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
-    - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
-    - kubectl delete namespace group24-staging --ignore-not-found
-    - kubectl delete namespace group24-production --ignore-not-found
-  when: manual  #THIS WILL DELETE THE NAMESPACES AND ALL SECRETS WILL NEED TO BE RECREATED
   only:
     - main
     - sondre
