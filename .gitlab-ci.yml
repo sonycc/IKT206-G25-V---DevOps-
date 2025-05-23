@@ -76,13 +76,13 @@ docker-build-and-push:
 
     - sleep 5 # Docker gets tired and needs a break
     
-    - docker build -t $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-dev -f Appendices/docker/Dockerfile.dev .
-    - docker push $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-dev
+    - docker build -t $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/flask-dev -f Appendices/docker/Dockerfile.dev .
+    - docker push $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/flask-dev
 
     - sleep 5 # Docker gets tired and needs a break
 
-    - docker build -t $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage -f Appendices/docker/Dockerfile.stage .
-    - docker push $CI_REGISTRY/ikt206-g-25v-devops/group24/eksam-handin/flask-stage
+    - docker build -t $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/flask-stage -f Appendices/docker/Dockerfile.stage .
+    - docker push $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/flask-stage
   only:
     - main
 
