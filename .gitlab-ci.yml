@@ -64,9 +64,9 @@ build-job-gunicorn:
 ## docker-build
 # Build docker image and push to registry
 docker-build-and-push:
-  image: docker:24.0.5
+  image: docker:latest
   services:
-    - name: docker:20.10.16-dind
+    - name: docker:latest-dind
       alias: docker
   stage: docker-build
   variables:
