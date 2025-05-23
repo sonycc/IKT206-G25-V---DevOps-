@@ -124,6 +124,7 @@ test-staging-deployment-connectivity:
     name: bitnami/kubectl:1.14
     entrypoint: [""]
   script:
+    - sleep 30 # Wait for the service to be up
     - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
     - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
     - kubectl port-forward svc/flask-service 5000:5000 -n group24-staging &   # Forward port in background
@@ -173,6 +174,7 @@ test-production-deployment-connectivity:
     name: bitnami/kubectl:1.14
     entrypoint: [""]
   script:
+    - sleep 30 # Wait for the service to be up
     - echo "$KUBE_CONFIG" | base64 -d > kubeconfig
     - export KUBECONFIG=$CI_PROJECT_DIR/kubeconfig
     - kubectl port-forward svc/flask-service 6000:6000 -n group24-production &   # Forward port in background
