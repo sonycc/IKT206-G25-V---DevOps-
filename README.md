@@ -51,7 +51,7 @@ Solution requirements
 #setup the gitlab runner
 sudo gitlab-runner register -n \
     --url "https://gitlab.internal.uia.no" \
-    --registration-token glrt-t3_39Ex9BSmgmB21KaNAc96 \
+    --registration-token TOKEN \
     --executor docker \
     --description "My Docker Runner" \
     --docker-image "docker:24.0.5" \
