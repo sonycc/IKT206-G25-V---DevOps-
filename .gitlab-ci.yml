@@ -69,6 +69,7 @@ docker-build-and-push:
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
+    DOCKER_BUILDKIT: 1
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
     - docker build -t flask-base -f Appendices/docker/Dockerfile.base .
@@ -113,7 +114,6 @@ deploy-to-staging:
     url: http://flask-service.group24-staging.svc.cluster.local
   only:
     - main
-
 
 # Test staging-deployment connectivity
 test-staging-deployment-connectivity:
@@ -163,7 +163,6 @@ deploy-to-production:
   when: manual
   only:
     - main
-
 
 # Test staging-deployment connectivity
 test-production-deployment-connectivity:

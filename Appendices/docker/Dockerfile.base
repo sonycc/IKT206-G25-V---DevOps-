@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 # Use a lightweight Python image
 FROM python:3.11-slim
 
@@ -15,9 +17,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
  && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
+# Install Python dependencies with BuildKit cache mount
 COPY source-code/requirements.txt .
-RUN pip install --no-cache-dir -i https://pypi.org/simple --timeout=60 --retries=10 -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --no-cache-dir -i https://pypi.org/simple --timeout=60 --retries=10 -r requirements.txt
 
 
 # Copy entrypoint script
