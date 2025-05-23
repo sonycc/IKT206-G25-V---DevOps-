@@ -14,6 +14,9 @@ TEST-job1:
   stage: test
   script:
     - echo "This job tests something"
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
 TEST-job2:
   stage: test
   script:
@@ -21,6 +24,8 @@ TEST-job2:
     - echo "After the echo commands complete, it runs the sleep command for 20 seconds"
     - echo "which simulates a test that runs 20 seconds longer than test-job1"
     - sleep 20
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
 
 
 ## python-build
@@ -36,9 +41,8 @@ build-job-flask:
     - sleep 5                         # Give it time to start
     - curl -f http://localhost:5000/  # Test that the app is running
     - pkill -f app.py                 # Stop the Flask app
-
-  only:
-    - branches
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
 
 # Build and test python gunicorn
 build-job-gunicorn:
@@ -54,8 +58,9 @@ build-job-gunicorn:
     - sleep 5                                     # Give Gunicorn time to start
     - curl http://127.0.0.1:6000/                 # Test that the app is running    
     - pkill gunicorn                              # Stop server after test
-  only:
-    - branches
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
 
 
 ## docker-build
@@ -83,8 +88,8 @@ docker-build-and-push:
 
     - docker build -t $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/flask-stage -f Appendices/docker/Dockerfile.stage .
     - docker push $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/flask-stage
-  only:
-    - main
+  rules:
+      - if: '$CI_COMMIT_BRANCH == "main"'
 
 
 
@@ -112,8 +117,8 @@ deploy-to-staging:
   environment:
     name: staging
     url: http://flask-service.group24-staging.svc.cluster.local
-  only:
-    - main
+  rules:
+      - if: '$CI_COMMIT_BRANCH == "main"'
 
 # Test staging-deployment connectivity
 test-staging-deployment-connectivity:
@@ -130,7 +135,7 @@ test-staging-deployment-connectivity:
     - kubectl port-forward svc/flask-service 5000:5000 -n group24-staging &   # Forward port in background
     - sleep 5
     - curl -f http://localhost:5000/
-  only:
+  rules:
     - branches
 
 
@@ -161,8 +166,8 @@ deploy-to-production:
     name: production
     url: http://flask-service.group24-production.svc.cluster.local
   when: manual
-  only:
-    - main
+  rules:
+      - if: '$CI_COMMIT_BRANCH == "main"'
 
 # Test staging-deployment connectivity
 test-production-deployment-connectivity:
@@ -179,7 +184,7 @@ test-production-deployment-connectivity:
     - kubectl port-forward svc/flask-service 6000:6000 -n group24-production &   # Forward port in background
     - sleep 5
     - curl -f http://localhost:6000/
-  only:
+  rules:
     - branches
 
 
@@ -194,5 +199,5 @@ TEST-deploy-prod:
   environment: production
   when: manual
   allow_failure: true
-  only:
-    - main
+  rules:
+      - if: '$CI_COMMIT_BRANCH == "main"'
