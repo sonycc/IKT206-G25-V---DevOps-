@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install Python dependencies with BuildKit cache mount
 COPY source-code/requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --no-cache-dir -i https://pypi.org/simple --timeout=60 --retries=10 -r requirements.txt
+    pip install -i https://pypi.org/simple --timeout=60 --retries=10 -r requirements.txt
 
 
 # Copy entrypoint script
