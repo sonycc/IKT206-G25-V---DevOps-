@@ -135,8 +135,6 @@ test-staging-deployment-connectivity:
     - kubectl port-forward svc/flask-service 5000:5000 -n group24-staging &   # Forward port in background
     - sleep 5
     - curl -f http://localhost:5000/
-  rules:
-    - branches
 
 
 
@@ -184,8 +182,7 @@ test-production-deployment-connectivity:
     - kubectl port-forward svc/flask-service 6000:6000 -n group24-production &   # Forward port in background
     - sleep 5
     - curl -f http://localhost:6000/
-  rules:
-    - branches
+
 
 
 TEST-deploy-prod:
