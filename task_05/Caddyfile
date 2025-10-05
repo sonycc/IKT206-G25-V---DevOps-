@@ -1,0 +1,3 @@
+http://ikt106.sxd.no {
+	reverse_proxy aspnet_app:8000
+}
