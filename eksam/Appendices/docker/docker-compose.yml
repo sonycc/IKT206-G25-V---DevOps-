@@ -1,0 +1,91 @@
+
+### Docker Compose file for Flask application with PostgreSQL
+### This file defines services for development, staging, and production environments.
+### The services pertaining Staging and Production will be moved over to kubernetes.
+
+
+services:
+  flask-base:
+    build:
+      context: .
+      dockerfile: Dockerfile.base
+    image: flask-base
+    entrypoint: [ "true" ]
+
+
+  # Development service with SQLite
+  flask-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: flask-dev
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./database_file:/app/database_file
+      - ./image_pool:/app/image_pool
+    command: sh -c "python init_db.py && python app.py"
+
+  # Staging service with PostgreSQL
+  flask-stage:
+    build:
+      context: .
+      dockerfile: Dockerfile.stage
+    container_name: flask-stage
+    ports:
+      - "5001:5000"
+    volumes:
+      - ./database_file:/app/database_file
+      - ./image_pool:/app/image_pool
+    command: sh -c "python init_db.py && python app.py"
+    depends_on:
+      - postgres-staging
+
+  # Production service with PostgreSQL
+  flask-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile.stage
+    container_name: flask-prod
+    ports:
+      - "5002:5000"
+    volumes:
+      - ./database_file:/app/database_file
+      - ./image_pool:/app/image_pool
+    command: sh -c "python init_db.py && python app.py"
+    depends_on:
+      - postgres-production
+
+
+
+
+  # PostgreSQL for staging
+  postgres-staging:
+    image: postgres:latest
+    container_name: postgres-staging
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=flask_app_staging
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-staging-data:/var/lib/postgresql/data
+
+
+  # PostgreSQL for production
+  postgres-production:
+    image: postgres:latest
+    container_name: postgres-production
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=flask_app_production
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-production-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-staging-data:
+  postgres-production-data:

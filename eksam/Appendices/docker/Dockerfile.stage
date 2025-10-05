@@ -1,0 +1,26 @@
+# Use the base image
+FROM flask-base
+
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV FLASK_ENV=production
+
+# Compile all Python source files to .pyc
+RUN python -m compileall -b /app
+
+# Remove all source, dev and testing files to avoid shipping source code
+RUN rm -rf /app/tests \
+    /app/.pytest_cache \
+    /app/*.py \
+    /app/*.md \
+    /app/*.ps1 \
+    /app/*.bat \
+    /app/*.txt \
+    /app/.gitignore
+
+    
+# Run with Gunicorn
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:app"]
+
+
